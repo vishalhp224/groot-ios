@@ -1,0 +1,31 @@
+class RouteInfo {
+  static const String login = "/LoginView";
+  static const String register = "/RegisterView";
+  static const String otp = "/OtpView";
+  static const String mainScreenView = '/MainScreenView';
+  static const String home = "/HomeView";
+  static const String forgot = "/ForgotView";
+  static const String splash = "/SplashScreen";
+  static const String add = "/AddPage";
+  static const String transactions = "/TransactionsPage";
+  static const String incomeexpense = "/IncomeExpense";
+  static const String resetpassword = "/ResetPasswordView";
+  static const String country = "/CountryView";
+  static const String categoriers = "/CategoryView";
+  static const String setting = "/SettingView";
+  static const String manageCard = "/ManageCardView";
+  static const String cp = "/CpMobileView";
+  static const String graph = "/GeraphMView";
+  static const String shareapp = "/ShareAppView";
+  static const String terms = "/TermsConditionView";
+  static const String aboutus = "/AboutUsView";
+  static const String privacy = "/PrivacyPolicyView";
+  static const String test = "/TestScreenView";
+  static const String myearnmoney = "/MyearnmoneyView";
+  static const String goal = "/GoalView";
+  static const String createGoal = "/CreateGoalView";
+  static const String deduction = "/DeductionView";
+  static const String newscreengoal = "/NewscreenGoalView";
+  static const String notification = "/NotificationView";
+  static const String onboarding = "/OnboardingView";
+}

@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "921060937859",
+    "project_id": "groot-623f9",
+    "storage_bucket": "groot-623f9.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:921060937859:android:cd9eef1b2fb6bd7c420bb6",
+        "android_client_info": {
+          "package_name": "com.mehul.grootapp"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "921060937859-ths8ncvo778t8uhsa6dm3dp32huc7fb6.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.mehul.grootapp",
+            "certificate_hash": "f27e718cdadf33df6e5a5e6d39b8e304b2be8aa5"
+          }
+        },
+        {
+          "client_id": "921060937859-81i63pbodutrl99hvu5csol1q071jlee.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBpCghMiOljAIOcVVEkf-o-a4nOsGir7Fg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "921060937859-81i63pbodutrl99hvu5csol1q071jlee.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
