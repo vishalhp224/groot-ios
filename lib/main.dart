@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:ui';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
@@ -64,6 +65,14 @@ Future<void> _saveFcmTokenToPrefs() async {
   try {
     final prefs = await SharedPreferences.getInstance();
     final messaging = FirebaseMessaging.instance;
+
+    if (Platform.isIOS) {
+      final apnsToken = await messaging.getAPNSToken();
+      if (apnsToken == null) {
+        debugPrint('APNs token not available (likely Simulator) — skipping FCM token.');
+        return;
+      }
+    }
 
     final String? token = await messaging.getToken();
     if (token != null && token.isNotEmpty) {
