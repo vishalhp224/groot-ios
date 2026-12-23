@@ -53,17 +53,17 @@ class DefaultFirebaseOptions {
     apiKey: 'AIzaSyCSYKBPMY_EPnnSpn7co8n3ev0tcq94k9Q',
     appId: '1:22268862790:android:1997578f037df6b398c547',
     messagingSenderId: '22268862790',
-    projectId: 'groot-ae04e',
-    storageBucket: 'groot-ae04e.firebasestorage.app',
+    projectId: 'groot-623f9',
+    storageBucket: 'groot-623f9.firebasestorage.app',
   );
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyA-hSJmZKCSq3Z0m2Sz1nfYKYgVw4orqz0',
-    appId: '1:22268862790:ios:01b260fd46f1417598c547',
-    messagingSenderId: '22268862790',
-    projectId: 'groot-ae04e',
-    storageBucket: 'groot-ae04e.firebasestorage.app',
-    androidClientId: '22268862790-ict9gqr2sf726ftgin8v4s58ltiv09a3.apps.googleusercontent.com',
-    iosClientId: '22268862790-nt0v2oq46iqn042fhd67rcgnaui8jenf.apps.googleusercontent.com',
+    apiKey: 'AIzaSyBgon39drW8INC1SceBvuOrKiexN58-D8Y',
+    appId: '1:921060937859:ios:7f0a47b3b779e669420bb6',
+    messagingSenderId: '921060937859',
+    projectId: 'groot-623f9',
+    storageBucket: 'groot-623f9.firebasestorage.app',
+    androidClientId: '921060937859-ths8ncvo778t8uhsa6dm3dp32huc7fb6.apps.googleusercontent.com',
+    iosClientId: '921060937859-b7v7f4fibi9i11sgevvcu8i8cmouaekv.apps.googleusercontent.com',
     iosBundleId: 'com.example.groot',
   );
 }
