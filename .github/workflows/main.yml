@@ -1,24 +1,53 @@
 name: Build Groot iOS IPA
+
 on:
   workflow_dispatch:
 
 jobs:
   build-ios:
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     steps:
-      - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Select latest stable Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
         with:
           channel: stable
+
       - name: Install dependencies
         run: flutter pub get
+
+      # 1. Build for Appetize.io (iOS Simulator)
+      - name: Build for iOS Simulator
+        run: flutter build ios --simulator
+
+      - name: Zip Simulator .app
+        run: |
+          cd build/ios/iphonesimulator
+          zip -r ../../../Groot-Simulator.zip Runner.app
+
+      - name: Upload Groot-Simulator.zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: Groot-Simulator
+          path: Groot-Simulator.zip
+
+      # 2. Build unsigned IPA (Real iPhone via Sideloadly)
       - name: Build unsigned iOS app
         run: flutter build ios --release --no-codesign
+
       - name: Package unsigned IPA
         run: |
           mkdir -p Payload
           cp -r build/ios/iphoneos/Runner.app Payload/
           zip -r Groot.ipa Payload
+
       - name: Upload Groot.ipa
         uses: actions/upload-artifact@v4
         with:
