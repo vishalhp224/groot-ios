@@ -23,6 +23,23 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      - name: Link GoogleService-Info.plist to Xcode target
+        run: |
+          ruby -e '
+            require "xcodeproj"
+            project = Xcodeproj::Project.open("ios/Runner.xcodeproj")
+            target = project.targets.find { |t| t.name == "Runner" }
+            group = project.main_group.find_subpath("Runner", true)
+            unless group.files.any? { |f| f.path == "GoogleService-Info.plist" }
+              file_ref = group.new_file("GoogleService-Info.plist")
+              target.resources_build_phase.add_file_reference(file_ref)
+              project.save
+              puts "Added GoogleService-Info.plist to Runner target"
+            else
+              puts "GoogleService-Info.plist already in Runner target"
+            end
+          '
+
       # 1. Build for Appetize.io (iOS Simulator)
       - name: Build for iOS Simulator
         run: flutter build ios --simulator
