@@ -11,7 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class Api extends GetxController {
   // Base Url
-  var apiUrl = 'https://groot-app-backend-i9ab.onrender.com';
+  var apiUrl = 'https://groot-app-backend-5wgt.onrender.com';
 
   var register = '/auth/register';
   var otp = '/auth/verify-otp';
