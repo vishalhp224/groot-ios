@@ -8,7 +8,11 @@ import '../utility/Utils.dart';
 import 'customText.dart';
 
 class DrawerWidget extends StatefulWidget {
-  const DrawerWidget({super.key, required this.onClick, required this.currentPosition});
+  const DrawerWidget({
+    super.key,
+    required this.onClick,
+    required this.currentPosition,
+  });
 
   final Function onClick;
   final int currentPosition;
@@ -22,8 +26,18 @@ class _DrawerWidgetState extends State<DrawerWidget> {
 
   @override
   void initState() {
-    selectedPosition = widget.currentPosition;
     super.initState();
+    selectedPosition = widget.currentPosition;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final HomeController controller = Get.isRegistered<HomeController>()
+          ? Get.find<HomeController>()
+          : Get.put(HomeController());
+
+      controller.loadUserProfile();
+      controller.refreshAllData();
+    });
   }
 
   @override
@@ -58,21 +72,11 @@ class _DrawerWidgetState extends State<DrawerWidget> {
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 GetBuilder<HomeController>(
-                  init: Get.isRegistered<HomeController>()
-                      ? null
-                      : HomeController(),
                   builder: (c) {
-                    final String fullName = '${c.firstName} ${c.lastName}'
-                        .trim();
+                    final String fullName = '${c.firstName} ${c.lastName}'.trim();
                     final String displayName = fullName.isNotEmpty
                         ? fullName
                         : (c.userName.isNotEmpty ? c.userName : 'User');
-
-                    /* final String imageUrl = c.userImage.trim();
-                    final bool hasValidImage = imageUrl.isNotEmpty &&
-                        imageUrl != 'null' &&
-                        (imageUrl.startsWith('http://') ||
-                            imageUrl.startsWith('https://'));*/
 
                     return Column(
                       mainAxisSize: MainAxisSize.min,
@@ -106,19 +110,6 @@ class _DrawerWidgetState extends State<DrawerWidget> {
                                 ),
                               ),
                             ),
-
-                            /* ClipOval(
-                            child: hasValidImage
-                                ? Image.network(
-                              imageUrl,
-                              width: 92.h,
-                              height: 92.h,
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) =>
-                                  fallbackImage(),
-                            )
-                                : fallbackImage(),
-                          ),*/
                           ),
                         ),
                         SizedBox(height: 10),
@@ -304,8 +295,7 @@ class _DrawerWidgetState extends State<DrawerWidget> {
     required String title,
     required int position,
     required VoidCallback onTap,
-  })
-  {
+  }) {
     bool isSelected = widget.currentPosition == position;
     return Material(
       color: Colors.transparent,
@@ -338,12 +328,6 @@ class _DrawerWidgetState extends State<DrawerWidget> {
                   fontSize: 15.sp,
                 ),
               ),
-              /* if (isSelected),*/
-              /*    Icon(
-                  Icons.arrow_forward_ios,
-                  color: Colors.white,
-                  size: 14.sp,
-                ),*/
             ],
           ),
         ),

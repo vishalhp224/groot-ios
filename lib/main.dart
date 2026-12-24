@@ -68,8 +68,8 @@ Future<void> _saveFcmTokenToPrefs() async {
 
     if (Platform.isIOS) {
       final apnsToken = await messaging.getAPNSToken();
-      if (apnsToken == null) {
-        debugPrint('APNs token not available (likely Simulator) — skipping FCM token.');
+      if (apnsToken == null || apnsToken.isEmpty) {
+        debugPrint('iOS Simulator / APNs not ready — skipping FCM token.');
         return;
       }
     }
@@ -79,20 +79,33 @@ Future<void> _saveFcmTokenToPrefs() async {
       await prefs.setString('fcm_token', token);
       debugPrint('FCM Token saved to SharedPreferences: $token');
     }
+
     messaging.onTokenRefresh.listen((newToken) async {
+      if (newToken.isEmpty) return;
       await prefs.setString('fcm_token', newToken);
-      debugPrint('FCM Token refreshed in SharedPreferences: $newToken');
     });
-  } catch (e, st) {
-    debugPrint('Error saving FCM token to SharedPreferences: $e\n$st');
+  } catch (e) {
+    // Expected on iOS Simulator without APNs
+    debugPrint('FCM token skipped: $e');
   }
 }
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+
+  // 1. Initialize GetStorage BEFORE any read/write calls
+  try {
+    await GetStorage.init();
+  } catch (e, st) {
+    debugPrint('GetStorage init error: $e\n$st');
+  }
+
+  final storage = GetStorage();
   final String platform = Utils.currentPlatform;
   debugPrint('App running on platform: $platform');
-  GetStorage().write('platform', platform);
+  await storage.write('platform', platform);
+
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
@@ -101,12 +114,8 @@ Future<void> main() async {
       systemNavigationBarIconBrightness: Brightness.light,
     ),
   );
-  try {
-    await GetStorage.init();
-  } catch (e, st) {
-    debugPrint('GetStorage init error: $e\n$st');
-  }
 
+  // 2. Initialize Firebase & error handlers
   try {
     if (Firebase.apps.isEmpty) {
       await Firebase.initializeApp(
@@ -134,7 +143,6 @@ Future<void> main() async {
 
       await _saveFcmTokenToPrefs();
 
-      final storage = GetStorage();
       if (storage.read('isLoggedIn') == true) {
         await NotificationService.saveUserToken();
         NotificationService.listenToUserNotifications();
@@ -150,7 +158,6 @@ Future<void> main() async {
     }
   });
 }
-
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});

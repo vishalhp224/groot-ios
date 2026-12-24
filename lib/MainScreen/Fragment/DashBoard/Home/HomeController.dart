@@ -771,7 +771,8 @@ class HomeController extends GetxController {
   void loadTodayTransactionsFromApi({
     required String cardId,
     required Map<String, dynamic> response,
-  }) {
+  })
+  {
     if (_isDisposed) return;
     debugPrint('Parsing response for card: $cardId');
     bool hasServerTotals = false;
@@ -960,7 +961,7 @@ class HomeController extends GetxController {
     if (value == null) return 0.0;
     if (value is num) return value.toDouble();
     final text =
-    value.toString().replaceAll(RegExp(r'[₹$€£,\+\s]'), '').trim();
+    value.toString().replaceAll(RegExp(r'[₹$€£,\s]'), '').trim();
     return double.tryParse(text) ?? 0.0;
   }
 
