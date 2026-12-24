@@ -16,7 +16,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 class NotificationService {
   static final FirebaseMessaging _messaging = FirebaseMessaging.instance;
   static final FlutterLocalNotificationsPlugin _localNotifications =
-      FlutterLocalNotificationsPlugin();
+  FlutterLocalNotificationsPlugin();
   static final GetStorage _storage = GetStorage();
 
   static String? pendingRoute;
@@ -97,21 +97,20 @@ class NotificationService {
         break;
 
       case 'ManageCategories':
-        case 'manageCategories':
+      case 'manageCategories':
         _openFragmentTab(4);
         Get.toNamed(RouteInfo.categoriers);
         break;
 
       case 'MyearnMoney':
-        case 'myearnMoney':
-          Get.toNamed(RouteInfo.myearnmoney);
-            break;
+      case 'myearnMoney':
+        Get.toNamed(RouteInfo.myearnmoney);
+        break;
 
-        case 'ShareApp':
-          case 'shareApp':
-            Get.toNamed(RouteInfo.shareapp);
-            break;
-
+      case 'ShareApp':
+      case 'shareApp':
+        Get.toNamed(RouteInfo.shareapp);
+        break;
 
       default:
         Get.toNamed(RouteInfo.notification);
@@ -152,8 +151,31 @@ class NotificationService {
 
   static Future<String> getCurrentFcmToken() async {
     try {
+      final prefs = await SharedPreferences.getInstance();
+      if (!(prefs.getBool('notifications_enabled') ?? true)) {
+        return '';
+      }
+
+      if (!kIsWeb && Platform.isIOS) {
+        String? apnsToken = await _messaging.getAPNSToken();
+        for (int i = 0; i < 6 && apnsToken == null; i++) {
+          await Future.delayed(const Duration(milliseconds: 500));
+          apnsToken = await _messaging.getAPNSToken();
+        }
+        if (apnsToken == null) {
+          debugPrint(
+            'NotificationService: APNs token unavailable (Simulator or missing push entitlement).',
+          );
+          return '';
+        }
+      }
+
       final String? token = await _messaging.getToken();
-      return (token ?? '').trim();
+      final String cleanToken = (token ?? '').trim();
+      if (cleanToken.isNotEmpty) {
+        await prefs.setString('fcm_token', cleanToken);
+      }
+      return cleanToken;
     } catch (e) {
       debugPrint('NotificationService: getCurrentFcmToken error: $e');
       return '';
@@ -191,8 +213,8 @@ class NotificationService {
 
     await _localNotifications
         .resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin
-        >()
+        AndroidFlutterLocalNotificationsPlugin
+    >()
         ?.createNotificationChannel(_channel);
 
     await _messaging.setForegroundNotificationPresentationOptions(
@@ -201,6 +223,7 @@ class NotificationService {
       sound: true,
     );
 
+    // B. FOREGROUND message listener
     FirebaseMessaging.onMessage.listen((RemoteMessage message) async {
       final prefs = await SharedPreferences.getInstance();
       if (!(prefs.getBool('notifications_enabled') ?? true)) return;
@@ -228,14 +251,11 @@ class NotificationService {
       }
     }
 
-    _messaging
-        .getToken()
-        .then((token) {
-          debugPrint('FCM TOKEN: $token');
-        })
-        .catchError((e) {
-          debugPrint('FCM getToken ERROR: $e');
-        });
+    getCurrentFcmToken().then((token) {
+      if (token.isNotEmpty) {
+        debugPrint('FCM TOKEN: $token');
+      }
+    });
   }
 
   static Future<void> requestPermission() async {
@@ -248,8 +268,8 @@ class NotificationService {
 
     final androidPlugin = _localNotifications
         .resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin
-        >();
+        AndroidFlutterLocalNotificationsPlugin
+    >();
     final bool? granted = await androidPlugin?.requestNotificationsPermission();
     debugPrint('Android notification permission granted: $granted');
   }
@@ -258,8 +278,7 @@ class NotificationService {
     required String title,
     required String body,
     Map<String, dynamic>? data,
-  }) async
-  {
+  }) async {
     final prefs = await SharedPreferences.getInstance();
     if (!(prefs.getBool('notifications_enabled') ?? true)) return;
     await _saveNotificationToHistory(title: title, body: body, data: data);
@@ -293,8 +312,11 @@ class NotificationService {
       return;
     }
 
+    final prefs = await SharedPreferences.getInstance();
+    final bool notificationsEnabled =
+        prefs.getBool('notifications_enabled') ?? true;
     final String deviceId = await getDeviceId();
-    final String token = await getCurrentFcmToken();
+    final String token = notificationsEnabled ? await getCurrentFcmToken() : '';
     debugPrint('FCM TOKEN (saveUserToken): $token | deviceId: $deviceId');
 
     if (token.isNotEmpty) {
@@ -315,15 +337,22 @@ class NotificationService {
           .collection('devices')
           .doc(deviceId)
           .set({
-            'fcmToken': token,
-            'platform': defaultTargetPlatform.name,
-            'updatedAt': FieldValue.serverTimestamp(),
-          }, SetOptions(merge: true));
+        'fcmToken': token,
+        'platform': defaultTargetPlatform.name,
+        'updatedAt': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
     }
 
     // Ensure only one onTokenRefresh listener is active
     await _tokenRefreshSub?.cancel();
     _tokenRefreshSub = _messaging.onTokenRefresh.listen((newToken) async {
+      final latestPrefs = await SharedPreferences.getInstance();
+      if (!(latestPrefs.getBool('notifications_enabled') ?? true)) return;
+
+      final String cleanNewToken = newToken.trim();
+      if (cleanNewToken.isEmpty) return;
+      await latestPrefs.setString('fcm_token', cleanNewToken);
+
       final activeId = (_currentUserId ?? '').trim();
       if (activeId.isEmpty) return;
 
@@ -333,10 +362,10 @@ class NotificationService {
           .collection('devices')
           .doc(deviceId)
           .set({
-            'fcmToken': newToken,
-            'platform': defaultTargetPlatform.name,
-            'updatedAt': FieldValue.serverTimestamp(),
-          }, SetOptions(merge: true));
+        'fcmToken': cleanNewToken,
+        'platform': defaultTargetPlatform.name,
+        'updatedAt': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
     });
   }
 
@@ -352,7 +381,6 @@ class NotificationService {
         .doc(deviceId)
         .delete();
   }
-
 
   static Future<void> sendReferralNotification({
     required String targetReferralCode,
@@ -412,30 +440,29 @@ class NotificationService {
         .snapshots()
         .listen(
           (snapshot) async {
-            for (final change in snapshot.docChanges) {
-              if (change.type != DocumentChangeType.added) continue;
-              if (_handledNotificationIds.contains(change.doc.id)) continue;
-              final data = change.doc.data();
-              if (data == null || data['isRead'] == true) continue;
-              _handledNotificationIds.add(change.doc.id);
-              await showLocalNotification(
-                title: (data['title'] ?? 'New Referral! 🚀').toString(),
-                body:
-                    (data['body'] ?? 'Someone joined using your referral code!')
-                        .toString(),
-                data: {
-                  'route': (data['route'] ?? '/NotificationView').toString(),
-                },
-              );
-              await change.doc.reference.update({'isRead': true});
-            }
-          },
-          onError: (e) {
-            debugPrint('Referral listener error: $e');
-          },
-        );
+        for (final change in snapshot.docChanges) {
+          if (change.type != DocumentChangeType.added) continue;
+          if (_handledNotificationIds.contains(change.doc.id)) continue;
+          final data = change.doc.data();
+          if (data == null || data['isRead'] == true) continue;
+          _handledNotificationIds.add(change.doc.id);
+          await showLocalNotification(
+            title: (data['title'] ?? 'New Referral! 🚀').toString(),
+            body:
+            (data['body'] ?? 'Someone joined using your referral code!')
+                .toString(),
+            data: {
+              'route': (data['route'] ?? '/NotificationView').toString(),
+            },
+          );
+          await change.doc.reference.update({'isRead': true});
+        }
+      },
+      onError: (e) {
+        debugPrint('Referral listener error: $e');
+      },
+    );
   }
-
 
   static void listenToUserNotifications({String? explicitUserId}) {
     final userId = (explicitUserId ?? _currentUserId ?? '').trim();
@@ -449,25 +476,25 @@ class NotificationService {
         .snapshots()
         .listen(
           (snapshot) async {
-            for (final change in snapshot.docChanges) {
-              if (change.type != DocumentChangeType.added) continue;
-              final data = change.doc.data();
-              if (data == null) continue;
+        for (final change in snapshot.docChanges) {
+          if (change.type != DocumentChangeType.added) continue;
+          final data = change.doc.data();
+          if (data == null) continue;
 
-              await showLocalNotification(
-                title: (data['title'] ?? 'Groot').toString(),
-                body: (data['body'] ?? '').toString(),
-                data: {
-                  'route': (data['route'] ?? '/NotificationView').toString(),
-                },
-              );
-              await change.doc.reference.update({'isRead': true});
-            }
-          },
-          onError: (e) {
-            debugPrint('User notification listener error: $e');
-          },
-        );
+          await showLocalNotification(
+            title: (data['title'] ?? 'Groot').toString(),
+            body: (data['body'] ?? '').toString(),
+            data: {
+              'route': (data['route'] ?? '/NotificationView').toString(),
+            },
+          );
+          await change.doc.reference.update({'isRead': true});
+        }
+      },
+      onError: (e) {
+        debugPrint('User notification listener error: $e');
+      },
+    );
   }
 
   static void stopListening() {
@@ -497,7 +524,7 @@ class NotificationService {
     final raw = _storage.read(_historyKey);
     if (raw is List) {
       return raw
-          .whereType<Map>()
+          .whereType()
           .map((e) => Map<String, dynamic>.from(e))
           .toList();
     }

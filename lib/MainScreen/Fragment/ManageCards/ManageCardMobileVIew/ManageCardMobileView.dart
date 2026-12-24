@@ -12,17 +12,15 @@ const String _kFont = 'GTWalsheimPro';
 
 class _Sz {
   static double get title => 20.sp;
-  static double get appBar => 18.sp;
   static double get cardAmount => 22.sp;
-  static double get h2 => 16.sp;
+  static double get h2 => 19.sp;
   static double get body => 14.sp;
   static double get small => 12.sp;
-  static double get icon => 24.sp;
 }
 
 class _Sp {
-  static double get cardW => 210.w;
-  static double get cardH => 200.h;
+  static double get cardW => 190.w;
+  static double get cardH => 180.h;
 }
 
 TextStyle _ts(
@@ -486,151 +484,6 @@ class ManageCardMobileView extends StatelessWidget {
       ),
     );
   }
-
-/*
-  Widget _buildTotalAmountCard(
-      ManageCardController controller,
-      String currency,
-      )
-  {
-    final int totalCount =
-        controller.balanceCards.length + controller.hiddenCards.length;
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 16.w),
-      child: Container(
-        width: double.infinity,
-        padding: EdgeInsets.all(16.w),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [
-              ColorCode.circleButtonBackground,
-              ColorCode.fieldColor,
-            ],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          borderRadius: BorderRadius.circular(18.r),
-          border: Border.all(color: Colors.white12),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'Total Balance',
-                  style: _ts(
-                    _Sz.body,
-                    color: Colors.white70,
-                    weight: FontWeight.w600,
-                  ),
-                ),
-                Container(
-                  padding:
-                  EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
-                  decoration: BoxDecoration(
-                    color: ColorCode.white14Color,
-                    borderRadius: BorderRadius.circular(50.r),
-                  ),
-                  child: Text(
-                    '$totalCount ${totalCount == 1 ? 'Card' : 'Cards'}',
-                    style: _ts(_Sz.small, weight: FontWeight.w600),
-                  ),
-                ),
-              ],
-            ),
-            SizedBox(height: 8.h),
-            SizedBox(
-              width: double.infinity,
-              child: FittedBox(
-                alignment: Alignment.centerLeft,
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  '$currency ${controller.totalCardsAmount.toStringAsFixed(2)}',
-                  style: _ts(26.sp, weight: FontWeight.bold),
-                ),
-              ),
-            ),
-            SizedBox(height: 12.h),
-            Row(
-              children: [
-                Expanded(
-                  child: Container(
-                    padding:
-                    EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.06),
-                      borderRadius: BorderRadius.circular(12.r),
-                      border: Border.all(color: Colors.white12),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Active (${controller.balanceCards.length})',
-                          style: _ts(_Sz.small, color: Colors.white60),
-                        ),
-                        SizedBox(height: 2.h),
-                        FittedBox(
-                          alignment: Alignment.centerLeft,
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            '$currency ${controller.activeCardsTotalAmount.toStringAsFixed(2)}',
-                            style: _ts(
-                              _Sz.body,
-                              color: ColorCode.greenColor,
-                              weight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                SizedBox(width: 10.w),
-                Expanded(
-                  child: Container(
-                    padding:
-                    EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.06),
-                      borderRadius: BorderRadius.circular(12.r),
-                      border: Border.all(color: Colors.white12),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Hidden (${controller.hiddenCards.length})',
-                          style: _ts(_Sz.small, color: Colors.white60),
-                        ),
-                        SizedBox(height: 2.h),
-                        FittedBox(
-                          alignment: Alignment.centerLeft,
-                          fit: BoxFit.scaleDown,
-                          child: Text(
-                            '$currency ${controller.hiddenCardsTotalAmount.toStringAsFixed(2)}',
-                            style: _ts(
-                              _Sz.body,
-                              color: Colors.white,
-                              weight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-*/
-
   Widget _sectionHeader(String title, int count, {String? amountText}) {
     return Row(
       children: [
@@ -1150,7 +1003,7 @@ class ManageCardMobileView extends StatelessWidget {
                           boxShadow: [
                             BoxShadow(
                               color: Colors.black.withValues(alpha: 0.22),
-                              blurRadius: 10,
+                              blurRadius: 20,
                               spreadRadius: 2,
                             ),
                           ],

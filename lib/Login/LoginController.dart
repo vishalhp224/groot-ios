@@ -90,21 +90,20 @@ class LoginController extends GetxController {
   Future<String> _getFcmToken() async {
     try {
       final prefs = await SharedPreferences.getInstance();
+      if (!(prefs.getBool('notifications_enabled') ?? true)) {
+        return '';
+      }
       String? token = prefs.getString('fcm_token');
 
       if (token == null || token.isEmpty) {
-        token = await FirebaseMessaging.instance.getToken();
-        if (token != null && token.isNotEmpty) {
-          await prefs.setString('fcm_token', token);
-        }
+        token = await NotificationService.getCurrentFcmToken();
       }
-      return token ?? '';
+      return token;
     } catch (e) {
       debugPrint('Error getting FCM token: $e');
       return '';
     }
   }
-
   Future<bool> completeGoogleRegistration({
     required String country,
     required String currencyCode,

@@ -88,7 +88,7 @@ class IeMobileView extends GetView<IeController> {
                                         userCurrencySymbol,
                                         style: TextStyle(
                                           color: Colors.white70,
-                                          fontSize: 26.sp,
+                                          fontSize: 25.sp,
                                           fontWeight: FontWeight.bold,
                                         ),
                                       ),
@@ -112,7 +112,7 @@ class IeMobileView extends GetView<IeController> {
                                       },
                                       style: TextStyle(
                                         color: Colors.white,
-                                        fontSize: 45.sp,
+                                        fontSize: 35.sp,
                                         fontWeight: FontWeight.w900,
                                         height: 1,
                                       ),
@@ -139,13 +139,13 @@ class IeMobileView extends GetView<IeController> {
                   ),
                 ),
                 Expanded(
-                  flex: 10,
+                  flex: 13,
                   child: Container(
                     width: double.infinity,
                     decoration: BoxDecoration(
                       color: ColorCode.darkNavyColor,
                       borderRadius: BorderRadius.only(
-                        topLeft: Radius.circular(38.r), topRight: Radius.circular(38.r),
+                        topLeft: Radius.circular(28.r), topRight: Radius.circular(38.r),
                       ),
                     ),
                     child: Column(
@@ -158,8 +158,8 @@ class IeMobileView extends GetView<IeController> {
                               children: [
                                 Center(
                                   child: Container(
-                                    height: 45.h,
-                                    width: 221.w,
+                                    height: 40.h,
+                                    width: 231.w,
                                     padding: EdgeInsets.all(2.w),
                                     decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(35.r),
@@ -229,7 +229,7 @@ class IeMobileView extends GetView<IeController> {
                                   'Select Date',
                                   style: TextStyle(
                                     color: Colors.white,
-                                    fontSize: 16.sp,
+                                    fontSize: 14.sp,
                                     fontWeight: FontWeight.w400,
                                   ),
                                 ),
@@ -287,7 +287,7 @@ class IeMobileView extends GetView<IeController> {
                                       'Select Category',
                                       style: TextStyle(
                                         color: Colors.white,
-                                        fontSize: 16.sp,
+                                        fontSize: 14.sp,
                                         fontWeight: FontWeight.w400,
                                       ),
                                     ),
@@ -301,7 +301,7 @@ class IeMobileView extends GetView<IeController> {
                                   'Add Note',
                                   style: TextStyle(
                                     color: Colors.white,
-                                    fontSize: 16.sp,
+                                    fontSize: 14.sp,
                                     fontWeight: FontWeight.w400,
                                   ),
                                 ),
@@ -381,7 +381,7 @@ class IeMobileView extends GetView<IeController> {
                                       controller.isIncome ? 'Money In' : 'Money Out',
                                       style: TextStyle(
                                         color: Colors.white,
-                                        fontSize: 16.sp,
+                                        fontSize: 14.sp,
                                         fontWeight: FontWeight.w400,
                                       ),
                                     ),

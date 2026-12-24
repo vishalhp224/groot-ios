@@ -18,7 +18,7 @@ const String _kFont = 'GTWalsheimPro';
 
 class _Sz {
   static double get title => 20.sp;
-  static double get cardAmount => 22.sp;
+  static double get cardAmount => 20.sp;
   static double get h2 => 16.sp;
   static double get body => 14.sp;
   static double get small => 12.sp;
@@ -30,8 +30,8 @@ class _Sz {
 class _Sp {
   static double get screenH => 20.w;
   static double get itemGap => 10.h;
-  static double get cardW => 210.w;
-  static double get cardH => 200.h;
+  static double get cardW => 190.w;
+  static double get cardH => 180.h;
 }
 
 TextStyle _ts(

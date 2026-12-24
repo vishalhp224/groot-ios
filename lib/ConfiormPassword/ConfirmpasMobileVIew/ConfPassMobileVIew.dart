@@ -18,7 +18,6 @@ class CPMobileView extends StatelessWidget {
       builder: (controller) {
         final screenWidth = MediaQuery.sizeOf(context).width;
         final horizontalPadding = screenWidth < 360 ? 18.0 : 24.0;
-
         return Scaffold(
           backgroundColor: ColorCode.backgroundColor,
           appBar: AppBar(
