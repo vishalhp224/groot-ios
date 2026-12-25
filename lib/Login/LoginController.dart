@@ -102,13 +102,15 @@ class LoginController extends GetxController {
           return token;
         }
       }
+
       final String deviceId = await NotificationService.getDeviceId();
-      return 'ios_no_apns_$deviceId';
+      return 'ios_unsigned_$deviceId';
     } catch (e) {
       debugPrint('Error getting FCM token: $e');
-      return 'ios_no_apns_fallback';
+      return 'ios_unsigned_fallback';
     }
-  }  Future<bool> completeGoogleRegistration({
+  }
+  Future<bool> completeGoogleRegistration({
     required String country,
     required String currencyCode,
     required String currencySymbol,
