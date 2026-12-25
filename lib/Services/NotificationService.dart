@@ -530,7 +530,6 @@ class NotificationService {
     }
     return [];
   }
-
   static int get unreadNotificationsCount =>
       getSavedNotifications().where((n) => n['isRead'] != true).length;
 

@@ -90,21 +90,25 @@ class LoginController extends GetxController {
   Future<String> _getFcmToken() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      if (!(prefs.getBool('notifications_enabled') ?? true)) {
-        return '';
-      }
-      String? token = prefs.getString('fcm_token');
+      final bool notificationsEnabled =
+          prefs.getBool('notifications_enabled') ?? true;
 
-      if (token == null || token.isEmpty) {
-        token = await NotificationService.getCurrentFcmToken();
+      if (notificationsEnabled) {
+        String? token = prefs.getString('fcm_token');
+        if (token == null || token.isEmpty) {
+          token = await NotificationService.getCurrentFcmToken();
+        }
+        if (token.isNotEmpty) {
+          return token;
+        }
       }
-      return token;
+      final String deviceId = await NotificationService.getDeviceId();
+      return 'ios_no_apns_$deviceId';
     } catch (e) {
       debugPrint('Error getting FCM token: $e');
-      return '';
+      return 'ios_no_apns_fallback';
     }
-  }
-  Future<bool> completeGoogleRegistration({
+  }  Future<bool> completeGoogleRegistration({
     required String country,
     required String currencyCode,
     required String currencySymbol,
