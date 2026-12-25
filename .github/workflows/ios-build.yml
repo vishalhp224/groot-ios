@@ -18,16 +18,24 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.44.4'
           channel: stable
+          cache: true
 
-      - name: Install dependencies
+      - name: Install Flutter dependencies
         run: flutter pub get
+
+      - name: Install iOS CocoaPods
+        run: |
+          cd ios
+          pod install --repo-update
 
       - name: Build unsigned iOS app
         run: flutter build ios --release --no-codesign
 
       - name: Package unsigned IPA
         run: |
+          rm -rf Payload Groot.ipa
           mkdir -p Payload
           cp -r build/ios/iphoneos/Runner.app Payload/
           zip -r Groot.ipa Payload
